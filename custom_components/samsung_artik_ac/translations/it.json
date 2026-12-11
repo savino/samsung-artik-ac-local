@@ -14,7 +14,8 @@
         "description": "Aggiorna l’indirizzo o rigenera il certificato client.",
         "data": {
           "host": "Host o indirizzo IP",
-          "name": "Nome"
+          "name": "Nome",
+          "reprovision": "Rigenera certificato"
         }
       }
     },
@@ -26,7 +27,8 @@
       "unknown": "Errore inatteso; controlla il log di Home Assistant."
     },
     "abort": {
-      "already_configured": "Questo condizionatore è già configurato."
+      "already_configured": "Questo condizionatore è già configurato.",
+      "reconfigure_successful": "Il condizionatore è stato riconfigurato."
     }
   }
 }

@@ -21,10 +21,8 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: SamsungArtikCoordinator = hass.data[DOMAIN][entry.entry_id]
-    state = coordinator.data
-    entities: list[SamsungArtikSwitch] = []
-    if state.display_light_on is not None:
-        entities.append(
+    async_add_entities(
+        [
             SamsungArtikSwitch(
                 coordinator,
                 "display_light",
@@ -32,10 +30,7 @@ async def async_setup_entry(
                 "display_light",
                 lambda current: current.display_light_on,
                 "mdi:led-on",
-            )
-        )
-    if state.beep_on is not None:
-        entities.append(
+            ),
             SamsungArtikSwitch(
                 coordinator,
                 "beep",
@@ -43,10 +38,7 @@ async def async_setup_entry(
                 "beep",
                 lambda current: current.beep_on,
                 "mdi:volume-high",
-            )
-        )
-    if state.auto_clean_setting is not None:
-        entities.append(
+            ),
             SamsungArtikSwitch(
                 coordinator,
                 "auto_clean",
@@ -54,9 +46,9 @@ async def async_setup_entry(
                 "auto_clean",
                 lambda current: current.auto_clean_setting == "On",
                 "mdi:spray-bottle",
-            )
-        )
-    async_add_entities(entities)
+            ),
+        ]
+    )
 
 
 class SamsungArtikSwitch(SamsungArtikEntity, SwitchEntity):
@@ -78,6 +70,10 @@ class SamsungArtikSwitch(SamsungArtikEntity, SwitchEntity):
         self._attr_name = name
         self._attr_icon = icon
         super().__init__(coordinator, key)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._value_fn(self.coordinator.data) is not None
 
     @property
     def is_on(self) -> bool:

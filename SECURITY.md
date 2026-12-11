@@ -15,6 +15,10 @@ classify it as an authentication/authorization bypass. This project is
 therefore deliberately scoped as an **interoperability tool for owners**, not
 a remote exploit or a generic bypass tool.
 
+## TLS peer authentication
+
+The appliance's OCF TLS certificate is self-signed for a name it does not answer to and is **not verified** by this integration (`CERT_NONE`, no hostname check). The client certificate authenticates Home Assistant to the appliance, not the reverse. A hostile host on the same LAN could impersonate the appliance IP. Keep the AC and Home Assistant on a trusted, isolated LAN; use firewall/segmentation where possible.
+
 ## Guardrails
 
 The integration:
@@ -33,7 +37,8 @@ The integration:
 
 Do not bundle the public AC14K_M private key in a repository. Setup fetches
 it once from a public community mirror; it is not redistributed by this
-project.
+project. The bundle is pinned by SHA-256 (`BUNDLE_SHA256`), and a changed
+upstream file is rejected until the new identity is reviewed.
 
 ## Reporting
 

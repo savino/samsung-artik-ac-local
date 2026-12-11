@@ -107,7 +107,7 @@ SENSORS: tuple[SamsungArtikSensorDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        enabled_default=False,
+        entity_registry_enabled_default=False,
         icon="mdi:home-thermometer-outline",
     ),
     SamsungArtikSensorDescription(
@@ -118,7 +118,7 @@ SENSORS: tuple[SamsungArtikSensorDescription, ...] = (
         device_class=SensorDeviceClass.PM10,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        enabled_default=False,
+        entity_registry_enabled_default=False,
         icon="mdi:cloud",
     ),
     SamsungArtikSensorDescription(
@@ -129,7 +129,7 @@ SENSORS: tuple[SamsungArtikSensorDescription, ...] = (
         device_class=SensorDeviceClass.PM25,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        enabled_default=False,
+        entity_registry_enabled_default=False,
         icon="mdi:cloud-outline",
     ),
     SamsungArtikSensorDescription(
@@ -140,7 +140,7 @@ SENSORS: tuple[SamsungArtikSensorDescription, ...] = (
         device_class=SensorDeviceClass.PM1,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        enabled_default=False,
+        entity_registry_enabled_default=False,
         icon="mdi:weather-fog",
     ),
     SamsungArtikSensorDescription(
@@ -149,7 +149,7 @@ SENSORS: tuple[SamsungArtikSensorDescription, ...] = (
         value_fn=lambda state: state.odor,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        enabled_default=False,
+        entity_registry_enabled_default=False,
         icon="mdi:weather-windy",
     ),
     SamsungArtikSensorDescription(
@@ -158,7 +158,7 @@ SENSORS: tuple[SamsungArtikSensorDescription, ...] = (
         value_fn=lambda state: state.clean_level,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        enabled_default=False,
+        entity_registry_enabled_default=False,
         icon="mdi:broom",
     ),
     SamsungArtikSensorDescription(
@@ -166,7 +166,7 @@ SENSORS: tuple[SamsungArtikSensorDescription, ...] = (
         name="Versione software",
         value_fn=lambda state: state.software_version,
         entity_category=EntityCategory.DIAGNOSTIC,
-        enabled_default=False,
+        entity_registry_enabled_default=False,
         icon="mdi:information-outline",
     ),
     SamsungArtikSensorDescription(
@@ -174,7 +174,7 @@ SENSORS: tuple[SamsungArtikSensorDescription, ...] = (
         name="Versione firmware",
         value_fn=lambda state: state.firmware_version,
         entity_category=EntityCategory.DIAGNOSTIC,
-        enabled_default=False,
+        entity_registry_enabled_default=False,
         icon="mdi:information-outline",
     ),
 )

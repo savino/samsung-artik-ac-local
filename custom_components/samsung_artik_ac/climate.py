@@ -16,6 +16,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
+    DEVICE_MODE_TO_HA,
     HA_FAN_MODES,
     HA_MODES,
     HA_SWING_MODES,
@@ -56,6 +57,15 @@ class SamsungArtikClimate(SamsungArtikEntity, ClimateEntity):
 
     def __init__(self, coordinator: SamsungArtikCoordinator) -> None:
         super().__init__(coordinator, "climate")
+
+    @property
+    def hvac_modes(self) -> list[HVACMode]:
+        modes = [HVACMode.OFF]
+        for raw in self.coordinator.data.supported_modes:
+            ha_mode = DEVICE_MODE_TO_HA.get(raw)
+            if ha_mode and HVACMode(ha_mode) not in modes:
+                modes.append(HVACMode(ha_mode))
+        return modes or list(self._attr_hvac_modes)
 
     @property
     def current_temperature(self) -> float | None:

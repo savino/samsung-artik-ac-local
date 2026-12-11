@@ -15,7 +15,7 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ConfigEntry
 ) -> dict[str, Any]:
     """Return redacted diagnostics; certificate and key are never included."""
-    coordinator = hass.data[DOMAIN][entry.entry_id]
+    coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
     entry_data = {
         key: value
         for key, value in entry.data.items()
@@ -23,12 +23,14 @@ async def async_get_config_entry_diagnostics(
     }
     if CONF_SERIAL in entry_data:
         entry_data[CONF_SERIAL] = "**REDACTED**"
-    state = asdict(coordinator.data)
-    state["serial_number"] = "**REDACTED**"
-    return {
+    result: dict[str, Any] = {
         "entry": entry_data,
         "options": dict(entry.options),
-        "state": state,
         "transport": "OCF CoAP over TLS/TCP",
-        "last_update_success": coordinator.last_update_success,
     }
+    if coordinator is not None:
+        state = asdict(coordinator.data)
+        state["serial_number"] = "**REDACTED**"
+        result["state"] = state
+        result["last_update_success"] = coordinator.last_update_success
+    return result

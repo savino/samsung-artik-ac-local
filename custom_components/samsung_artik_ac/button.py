@@ -19,8 +19,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: SamsungArtikCoordinator = hass.data[DOMAIN][entry.entry_id]
-    if coordinator.data.filter_reset_supported:
-        async_add_entities([FilterResetButton(coordinator)])
+    async_add_entities([FilterResetButton(coordinator)])
 
 
 class FilterResetButton(SamsungArtikEntity, ButtonEntity):
@@ -32,6 +31,12 @@ class FilterResetButton(SamsungArtikEntity, ButtonEntity):
 
     def __init__(self, coordinator: SamsungArtikCoordinator) -> None:
         super().__init__(coordinator, "filter_reset")
+
+    @property
+    def available(self) -> bool:
+        return (
+            super().available and self.coordinator.data.filter_reset_supported is True
+        )
 
     async def async_press(self) -> None:
         await self.coordinator.async_send_command("filter_reset", None)

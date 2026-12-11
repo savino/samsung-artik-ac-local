@@ -177,7 +177,8 @@ class OcfTcpClient:
         self.port_info: PortInfo | None = None
         self._sock: ssl.SSLSocket | None = None
         self._decoder = CoapTcpStreamDecoder()
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
+        self._shutdown = False
 
     # ---------------------------------------------------------------- state
     @property
@@ -186,6 +187,8 @@ class OcfTcpClient:
 
     def connect(self, *, refresh_port: bool = True) -> PortInfo:
         """Open the TLS connection, discovering the advertised port first."""
+        if self._shutdown:
+            raise OcfError("client is shut down")
         self.close()
         info = (
             discover(self.host)
@@ -227,12 +230,19 @@ class OcfTcpClient:
         return info
 
     def close(self) -> None:
-        sock, self._sock = self._sock, None
-        if sock is not None:
-            try:
-                sock.close()
-            except OSError:
-                pass
+        with self._lock:
+            sock, self._sock = self._sock, None
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+
+    def shutdown(self) -> None:
+        """Permanently close the client; no reconnect is allowed after this."""
+        with self._lock:
+            self._shutdown = True
+            self.close()
 
     def __enter__(self) -> Self:
         self.connect()
@@ -265,6 +275,8 @@ class OcfTcpClient:
                 self._sock.settimeout(old_timeout)
 
     def _exchange(self, request: bytes, token: bytes) -> tuple[int, bytes]:
+        if self._shutdown:
+            raise OcfError("client is shut down")
         if self._sock is None:
             self.connect()
         assert self._sock is not None
@@ -289,13 +301,11 @@ class OcfTcpClient:
         raise OcfTimeout(f"{self.host}: no CoAP response within deadline")
 
     # ------------------------------------------------------------- resources
-    def get(self, path: str, *, timeout: float | None = None) -> tuple[int, Any]:
+    def get(self, path: str) -> tuple[int, Any]:
         """GET one resource and decode its CBOR body."""
         token = os.urandom(4)
         request = build_coap_tcp_get(path, token=token)
         with self._lock:
-            if timeout is not None:
-                self.request_timeout = timeout
             try:
                 code, payload = self._exchange(request, token)
             except Exception:

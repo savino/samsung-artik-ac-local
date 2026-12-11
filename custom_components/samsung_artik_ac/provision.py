@@ -235,7 +235,7 @@ def provision_device(host: str, bundle_pem: str) -> ProvisionResult:
             oicd = _get_json(client, "/oic/d")
             oicp = _get_json(client, "/oic/p")
             detail = _get_json(client, "/information/vs/0")
-    except OcfError as exc:
+    except (OcfError, OSError) as exc:
         raise ProvisionError(str(exc)) from exc
 
     di = str(oicd.get("di") or "").strip()
@@ -254,7 +254,7 @@ def provision_device(host: str, bundle_pem: str) -> ProvisionResult:
     try:
         with OcfTcpClient(host, cert_pem=fullchain, key_pem=key_pem) as client:
             code, _ = client.get("/power/vs/0")
-    except OcfError as exc:
+    except (OcfError, OSError) as exc:
         raise ProvisionError(f"new certificate validation failed: {exc}") from exc
     if code not in (COAP_2_04_CHANGED, COAP_2_05_CONTENT):
         raise ProvisionError(

@@ -29,9 +29,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload one appliance."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS_LIST)
     if unload_ok:
-        coordinator: SamsungArtikCoordinator | None = hass.data.get(DOMAIN, {}).pop(
-            entry.entry_id, None
-        )
-        if coordinator is not None:
-            await coordinator.async_shutdown()
+        # DataUpdateCoordinator registers its own async_shutdown on the entry
+        # (config_entry=entry), so do not call it a second time here.
+        hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     return unload_ok

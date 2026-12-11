@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from typing import Any
 
@@ -12,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
+    BUNDLE_SHA256,
     BUNDLE_URL,
     CONF_DI,
     CONF_HOST,
@@ -19,6 +21,7 @@ from .const import (
     CONF_LEAF_KEY_PEM,
     CONF_MODEL,
     CONF_NAME,
+    CONF_REPROVISION,
     CONF_SERIAL,
     CONF_SW_VERSION,
     DOMAIN,
@@ -29,13 +32,16 @@ _LOGGER = logging.getLogger(__name__)
 
 
 async def async_fetch_bundle(hass: HomeAssistant) -> str:
-    """Fetch the public AC14K_M bundle used only for provisioning."""
+    """Fetch and pin the public AC14K_M bundle used for provisioning."""
     session = async_get_clientsession(hass)
     async with session.get(BUNDLE_URL, timeout=20) as response:
         response.raise_for_status()
-        text = await response.text()
+        data = await response.read()
+    if hashlib.sha256(data).hexdigest() != BUNDLE_SHA256:
+        raise InvalidBundle("AC14K_M bundle hash does not match the pinned identity")
+    text = data.decode("utf-8")
     if "BEGIN PRIVATE KEY" not in text or text.count("BEGIN CERTIFICATE") != 4:
-        raise ValueError("unexpected AC14K_M bundle shape")
+        raise InvalidBundle("unexpected AC14K_M bundle shape")
     return text
 
 
@@ -68,20 +74,30 @@ class SamsungArtikConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            # The appliance accepts one TLS session: stop the live coordinator
-            # before the config flow opens its own connection to re-provision.
-            coordinator = self.hass.data.get(DOMAIN, {}).get(entry.entry_id)
-            if coordinator is not None:
-                await coordinator.async_shutdown()
-            result = await self._async_provision(user_input, errors)
-            if result is not None:
-                title = user_input.get(CONF_NAME, "").strip() or entry.title
-                data = self._entry_data(result, title)
-                self.hass.config_entries.async_update_entry(
-                    entry, data=data, title=title
-                )
-                return self.async_update_reload_and_abort(entry)
-            await self.hass.config_entries.async_reload(entry.entry_id)
+            host = user_input[CONF_HOST].strip()
+            title = user_input.get(CONF_NAME, "").strip() or entry.title
+            if not host:
+                errors["base"] = "invalid_host"
+            elif user_input.get(CONF_REPROVISION):
+                # One TLS session: stop the live coordinator before re-provisioning.
+                coordinator = self.hass.data.get(DOMAIN, {}).get(entry.entry_id)
+                if coordinator is not None:
+                    await coordinator.async_shutdown()
+                result = await self._async_provision(user_input, errors)
+                if result is not None:
+                    data = self._entry_data(result, title)
+                    return self.async_update_reload_and_abort(
+                        entry,
+                        data=data,
+                        title=title,
+                        unique_id=result.di,
+                    )
+                await self.hass.config_entries.async_reload(entry.entry_id)
+            else:
+                data = dict(entry.data)
+                data[CONF_HOST] = host
+                data[CONF_NAME] = title
+                return self.async_update_reload_and_abort(entry, data=data, title=title)
             return self.async_show_form(
                 step_id="reconfigure",
                 data_schema=self._reconfigure_schema(entry),
@@ -127,6 +143,10 @@ class SamsungArtikConfigFlow(ConfigFlow, domain=DOMAIN):
             return None
         try:
             bundle = await async_fetch_bundle(self.hass)
+        except InvalidBundle as exc:
+            _LOGGER.warning("Invalid AC14K_M bundle: %s", exc)
+            errors["base"] = "invalid_bundle"
+            return None
         except (TimeoutError, OSError, ValueError, aiohttp.ClientError) as exc:
             _LOGGER.warning("Unable to fetch AC14K_M bundle: %s", exc)
             errors["base"] = "cannot_fetch_bundle"
@@ -138,7 +158,7 @@ class SamsungArtikConfigFlow(ConfigFlow, domain=DOMAIN):
         except InvalidBundle as exc:
             _LOGGER.warning("Invalid AC14K_M bundle: %s", exc)
             errors["base"] = "invalid_bundle"
-        except ProvisionError as exc:
+        except (ProvisionError, OSError) as exc:
             _LOGGER.warning("Provisioning %s failed: %s", host, exc)
             errors["base"] = "cannot_connect"
         except Exception:
@@ -163,5 +183,6 @@ class SamsungArtikConfigFlow(ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): str,
                 vol.Optional(CONF_NAME, default=entry.title): str,
+                vol.Optional(CONF_REPROVISION, default=False): bool,
             }
         )

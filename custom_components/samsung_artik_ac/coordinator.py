@@ -11,6 +11,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
@@ -230,7 +231,8 @@ class SamsungArtikCoordinator(DataUpdateCoordinator[DeviceState]):
         self.di = entry.data[CONF_DI]
         self._state = DeviceState()
         self._io_lock = threading.Lock()
-        self._last_slow = 0.0
+        self._last_slow = float("-inf")
+        self._shutdown_done = False
         self._client = OcfTcpClient(
             self.host,
             cert_pem=entry.data[CONF_LEAF_CERT_PEM],
@@ -240,6 +242,7 @@ class SamsungArtikCoordinator(DataUpdateCoordinator[DeviceState]):
             hass,
             _LOGGER,
             name=f"{DOMAIN} {self.di}",
+            config_entry=entry,
             update_interval=timedelta(seconds=DEFAULT_POLL_INTERVAL),
         )
 
@@ -255,7 +258,10 @@ class SamsungArtikCoordinator(DataUpdateCoordinator[DeviceState]):
         )
 
     async def async_shutdown(self) -> None:
-        await self.hass.async_add_executor_job(self._client.close)
+        if self._shutdown_done:
+            return
+        self._shutdown_done = True
+        await self.hass.async_add_executor_job(self._client.shutdown)
         parent = getattr(super(), "async_shutdown", None)
         if parent is not None:
             await parent()
@@ -435,10 +441,10 @@ class SamsungArtikCoordinator(DataUpdateCoordinator[DeviceState]):
     # --------------------------------------------------------------- commands
     def _post(
         self, path: str, body: dict[str, Any], *, expected: tuple[int, ...] = ()
-    ) -> int | None:
+    ) -> int:
         code, _ = self._client.post(path, body)
         if code not in (COAP_2_04_CHANGED, COAP_2_05_CONTENT) and code not in expected:
-            _LOGGER.warning("%s: %s refused with CoAP %#04x", self.di, path, code)
+            raise OcfError(f"{path} refused with CoAP {code:#04x}")
         return code
 
     async def async_send_command(self, action: str, value: Any) -> None:
@@ -446,12 +452,14 @@ class SamsungArtikCoordinator(DataUpdateCoordinator[DeviceState]):
             await self.hass.async_add_executor_job(self._send, action, value)
         except (OcfError, OSError, TimeoutError) as exc:
             _LOGGER.warning("%s: command %s failed: %s", self.di, action, exc)
-            self._client.close()
-        await self.async_request_refresh()
+            await self.hass.async_add_executor_job(self._client.close)
+            raise HomeAssistantError(f"Command {action} failed: {exc}") from exc
+        finally:
+            await self.async_request_refresh()
 
     def _send(self, action: str, value: Any) -> None:
         with self._io_lock:
-            self._last_slow = 0.0
+            self._last_slow = float("-inf")
             if action == "mode":
                 self._set_mode(str(value))
             elif action == "temperature":
@@ -528,6 +536,8 @@ class SamsungArtikCoordinator(DataUpdateCoordinator[DeviceState]):
     def _set_display_light(self, on: bool) -> None:
         if self._state.display_light_on == on:
             return
+        # ARTIK051 merges a single-token options write; the other option
+        # tokens survive (verified on hardware for Light and Volume).
         token = "Off" if on else "On"
         self._post(
             "/mode/vs/0", {"x.com.samsung.da.options": _option_write("Light", token)}
@@ -580,4 +590,4 @@ class SamsungArtikCoordinator(DataUpdateCoordinator[DeviceState]):
             "/filter/airdustfilter/vs/0",
             {"x.com.samsung.da.filterReset": "On"},
         )
-        self._last_slow = 0.0
+        self._last_slow = float("-inf")

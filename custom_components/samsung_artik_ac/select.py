@@ -21,8 +21,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: SamsungArtikCoordinator = hass.data[DOMAIN][entry.entry_id]
-    if coordinator.data.filter_desired is not None:
-        async_add_entities([FilterThresholdSelect(coordinator)])
+    async_add_entities([FilterThresholdSelect(coordinator)])
 
 
 class FilterThresholdSelect(SamsungArtikEntity, SelectEntity):
@@ -35,6 +34,10 @@ class FilterThresholdSelect(SamsungArtikEntity, SelectEntity):
 
     def __init__(self, coordinator: SamsungArtikCoordinator) -> None:
         super().__init__(coordinator, "filter_threshold")
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data.filter_desired is not None
 
     @property
     def current_option(self) -> str | None:

@@ -14,7 +14,8 @@
         "description": "Update the appliance address or re-provision its client certificate.",
         "data": {
           "host": "Host or IP address",
-          "name": "Name"
+          "name": "Name",
+          "reprovision": "Re-provision certificate"
         }
       }
     },
@@ -26,7 +27,8 @@
       "unknown": "Unexpected error; check the Home Assistant log."
     },
     "abort": {
-      "already_configured": "This appliance is already configured."
+      "already_configured": "This appliance is already configured.",
+      "reconfigure_successful": "The appliance has been reconfigured."
     }
   }
 }

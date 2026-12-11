@@ -50,11 +50,17 @@ Setup:
 - stores only that per-install certificate/key in the config entry.
 
 The AC14K_M private key is not included in this repository and is not stored
-by the integration.
+by the integration. The downloaded bundle is pinned by SHA-256; a changed
+upstream file is rejected until reviewed.
 
 > The appliance accepts **one TLS session at a time**. Stop any other local
 > probe/bridge (for example a custom bridge using the same AC) before running
 > the config flow or when troubleshooting.
+
+To change the IP or name, open the integration entry's **Reconfigure** action
+and leave **Re-provision certificate** unticked. To mint a new certificate
+after re-pairing the AC, tick that box; the public bundle is fetched only in
+that case.
 
 ## Entities
 
@@ -108,6 +114,10 @@ exploit. It does **not**:
 
 Only control resources of the configured appliance are read/written. See
 [SECURITY.md](SECURITY.md) for the full scope and reporting process.
+
+## TLS peer authentication
+
+The appliance's OCF TLS certificate is not verified (self-signed, no trust anchor); the client certificate authenticates Home Assistant to the AC, not the reverse. Keep the AC and Home Assistant on a trusted LAN.
 
 ## License and attribution
 

@@ -20,8 +20,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: SamsungArtikCoordinator = hass.data[DOMAIN][entry.entry_id]
-    if coordinator.data.good_sleep_hours is not None:
-        async_add_entities([GoodSleepNumber(coordinator)])
+    async_add_entities([GoodSleepNumber(coordinator)])
 
 
 class GoodSleepNumber(SamsungArtikEntity, NumberEntity):
@@ -38,6 +37,10 @@ class GoodSleepNumber(SamsungArtikEntity, NumberEntity):
 
     def __init__(self, coordinator: SamsungArtikCoordinator) -> None:
         super().__init__(coordinator, "good_sleep")
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data.good_sleep_hours is not None
 
     @property
     def native_value(self) -> float | None:
