@@ -65,7 +65,9 @@ class SamsungArtikClimate(SamsungArtikEntity, ClimateEntity):
             ha_mode = DEVICE_MODE_TO_HA.get(raw)
             if ha_mode and HVACMode(ha_mode) not in modes:
                 modes.append(HVACMode(ha_mode))
-        return modes or list(self._attr_hvac_modes)
+        if len(modes) == 1:
+            return list(self._attr_hvac_modes)
+        return modes
 
     @property
     def current_temperature(self) -> float | None:

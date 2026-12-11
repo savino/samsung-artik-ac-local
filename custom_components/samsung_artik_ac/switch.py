@@ -44,7 +44,11 @@ async def async_setup_entry(
                 "auto_clean",
                 "Auto-clean",
                 "auto_clean",
-                lambda current: current.auto_clean_setting == "On",
+                lambda current: (
+                    None
+                    if current.auto_clean_setting is None
+                    else current.auto_clean_setting == "On"
+                ),
                 "mdi:spray-bottle",
             ),
         ]

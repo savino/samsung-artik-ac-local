@@ -119,6 +119,21 @@ Only control resources of the configured appliance are read/written. See
 
 The appliance's OCF TLS certificate is not verified (self-signed, no trust anchor); the client certificate authenticates Home Assistant to the AC, not the reverse. Keep the AC and Home Assistant on a trusted LAN.
 
+## Development tests
+
+```bash
+python -m pip install -r requirements_test.txt
+python -m pytest -q tests/test_mappings.py
+
+# Full Home Assistant import regression (heavy install):
+python -m pip install -r requirements_test_ha.txt
+python -m pytest -q tests
+```
+
+`test_imports.py` imports every platform module and is skipped when Home
+Assistant is not installed; it is the check that catches HA
+`EntityDescription` API drift.
+
 ## License and attribution
 
 MIT — see [LICENSE](LICENSE).
