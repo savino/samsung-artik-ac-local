@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Samsung ARTIK AC",
+        "description": "Enter the LAN IP address of your Samsung ARTIK051 room air conditioner. Setup fetches the public AC14K_M bundle once, reads the appliance owner UUID from /oic/sec/doxm and creates a per-install ECDSA client certificate. The certificate is stored only in this config entry. Use only devices you own.",
+        "data": {
+          "host": "Host or IP address",
+          "name": "Name (optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Samsung ARTIK AC",
+        "description": "Update the appliance address or re-provision its client certificate.",
+        "data": {
+          "host": "Host or IP address",
+          "name": "Name"
+        }
+      }
+    },
+    "error": {
+      "cannot_fetch_bundle": "Could not download the public AC14K_M bundle. Check Internet access and retry.",
+      "invalid_bundle": "The downloaded AC14K_M bundle is invalid.",
+      "cannot_connect": "Could not reach the appliance or authenticate the new certificate.",
+      "invalid_host": "The host address is empty.",
+      "unknown": "Unexpected error; check the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This appliance is already configured."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "domain": "samsung_artik_ac",
+  "name": "Samsung ARTIK AC Local",
+  "version": "0.1.0",
+  "config_flow": true,
+  "iot_class": "local_polling",
+  "documentation": "https://github.com/savino/samsung-artik-ac-local",
+  "issue_tracker": "https://github.com/savino/samsung-artik-ac-local/issues",
+  "codeowners": ["@savino"],
+  "requirements": ["smartthings-local>=0.1.25", "cbor2>=5.4.6"],
+  "after_dependencies": ["network"]
+}

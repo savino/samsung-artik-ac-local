@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Samsung ARTIK AC",
+        "description": "Inserisci l’IP LAN del condizionatore Samsung ARTIK051. Il setup scarica una volta il bundle pubblico AC14K_M, legge l’owner UUID da /oic/sec/doxm e crea un certificato client ECDSA per questa installazione. Il certificato resta solo nella config entry. Usa solo dispositivi di tua proprietà.",
+        "data": {
+          "host": "Host o indirizzo IP",
+          "name": "Nome (opzionale)"
+        }
+      },
+      "reconfigure": {
+        "title": "Riconfigura Samsung ARTIK AC",
+        "description": "Aggiorna l’indirizzo o rigenera il certificato client.",
+        "data": {
+          "host": "Host o indirizzo IP",
+          "name": "Nome"
+        }
+      }
+    },
+    "error": {
+      "cannot_fetch_bundle": "Impossibile scaricare il bundle pubblico AC14K_M. Controlla l’accesso a Internet e riprova.",
+      "invalid_bundle": "Il bundle AC14K_M scaricato non è valido.",
+      "cannot_connect": "Impossibile raggiungere il condizionatore o autenticare il nuovo certificato.",
+      "invalid_host": "L’indirizzo host è vuoto.",
+      "unknown": "Errore inatteso; controlla il log di Home Assistant."
+    },
+    "abort": {
+      "already_configured": "Questo condizionatore è già configurato."
+    }
+  }
+}

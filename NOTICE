@@ -1,0 +1,22 @@
+# Attribution and third-party material
+
+This integration is MIT licensed (see LICENSE).
+
+It depends on and uses:
+
+- **smartthings-local** — MIT, Copyright (c) 2026 Jack Nagy
+  https://github.com/mbillow/smartthings-local
+  Used as a runtime dependency for the CoAP-over-TCP wire codec and the
+  plaintext OCF `/oic/res` discovery helpers.
+
+Protocol and entity-mapping research was inspired by:
+
+- **LocalThings** — MIT, Copyright (c) 2026 Marc Billow
+  https://github.com/mbillow/localthings
+
+The **AC14K_M** CA bundle used during setup is public community material
+fetched at runtime from a public mirror. It is **not** included in this
+repository and is not redistributed by this project.
+
+Samsung, SmartThings and ARTIK are trademarks of Samsung Electronics. This
+project is unofficial and not affiliated with or endorsed by Samsung.
