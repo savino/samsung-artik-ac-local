@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import time
 from dataclasses import dataclass
 
 from cryptography import x509
@@ -251,14 +252,27 @@ def provision_device(host: str, bundle_pem: str) -> ProvisionResult:
     leaf_pem, key_pem = mint_leaf(owner, ca_cert, bundle.key)
     fullchain = leaf_pem + "".join(bundle.certs)
 
-    try:
-        with OcfTcpClient(host, cert_pem=fullchain, key_pem=key_pem) as client:
-            code, _ = client.get("/power/vs/0")
-    except (OcfError, OSError) as exc:
-        raise ProvisionError(f"new certificate validation failed: {exc}") from exc
-    if code not in (COAP_2_04_CHANGED, COAP_2_05_CONTENT):
+    last_error: Exception | None = None
+    last_code: int | None = None
+    for attempt in range(1, 4):
+        try:
+            with OcfTcpClient(host, cert_pem=fullchain, key_pem=key_pem) as client:
+                code, _ = client.get("/power/vs/0")
+        except (OcfError, OSError) as exc:
+            last_error = exc
+        else:
+            if code in (COAP_2_04_CHANGED, COAP_2_05_CONTENT):
+                break
+            last_code = code
+        if attempt < 3:
+            time.sleep(2)
+    else:
+        if last_error is not None:
+            raise ProvisionError(
+                f"new certificate validation failed: {last_error}"
+            ) from last_error
         raise ProvisionError(
-            f"new certificate validation failed: /power/vs/0 CoAP {code:#04x}"
+            f"new certificate validation failed: /power/vs/0 CoAP {last_code:#04x}"
         )
 
     return ProvisionResult(

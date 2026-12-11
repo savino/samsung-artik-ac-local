@@ -12,10 +12,11 @@ VERSION = "0.1.0"
 BUNDLE_URL = (
     "https://raw.githubusercontent.com/brayStorm/samsung-appliance-token/main/cert.pem"
 )
-# Pinned identity of the public AC14K_M bundle.  The CA signs every
-# per-install client certificate, so a changed upstream file must be reviewed
-# rather than trusted silently.
-BUNDLE_SHA256 = "8f1fe6ec8d1549ecd7298266c3d71c4fb4346db6840bd928fce4d98dee92ca15"
+# Pinned identity of the AC14K_M signing certificate (SHA-256 fingerprint of
+# the DER certificate, lowercase hex).  Pinning the certificate rather than
+# the bundle file allows PEM formatting/line-ending changes without weakening
+# the trust decision.
+AC14K_M_FINGERPRINT = "6ab4638ff5eb3c4fa46f620bfd727eda294652b5bca817a1c9509878d543dfe8"
 
 CONF_HOST = "host"
 CONF_NAME = "name"

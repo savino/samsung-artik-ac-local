@@ -50,8 +50,9 @@ Setup:
 - stores only that per-install certificate/key in the config entry.
 
 The AC14K_M private key is not included in this repository and is not stored
-by the integration. The downloaded bundle is pinned by SHA-256; a changed
-upstream file is rejected until reviewed.
+by the integration. The downloaded bundle is verified against the pinned **AC14K_M certificate
+SHA-256 fingerprint**; PEM formatting changes are tolerated, a different CA
+is rejected.
 
 > The appliance accepts **one TLS session at a time**. Stop any other local
 > probe/bridge (for example a custom bridge using the same AC) before running

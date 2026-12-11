@@ -2,18 +2,19 @@
 
 from __future__ import annotations
 
-import hashlib
 import logging
 from typing import Any
 
 import aiohttp
 import voluptuous as vol
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
-    BUNDLE_SHA256,
+    AC14K_M_FINGERPRINT,
     BUNDLE_URL,
     CONF_DI,
     CONF_HOST,
@@ -26,7 +27,7 @@ from .const import (
     CONF_SW_VERSION,
     DOMAIN,
 )
-from .provision import InvalidBundle, ProvisionError, provision_device
+from .provision import InvalidBundle, ProvisionError, provision_device, split_bundle
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -37,11 +38,11 @@ async def async_fetch_bundle(hass: HomeAssistant) -> str:
     async with session.get(BUNDLE_URL, timeout=20) as response:
         response.raise_for_status()
         data = await response.read()
-    if hashlib.sha256(data).hexdigest() != BUNDLE_SHA256:
-        raise InvalidBundle("AC14K_M bundle hash does not match the pinned identity")
     text = data.decode("utf-8")
-    if "BEGIN PRIVATE KEY" not in text or text.count("BEGIN CERTIFICATE") != 4:
-        raise InvalidBundle("unexpected AC14K_M bundle shape")
+    bundle = split_bundle(text)
+    cert = x509.load_pem_x509_certificate(bundle.certs[0].encode("ascii"))
+    if cert.fingerprint(hashes.SHA256()).hex() != AC14K_M_FINGERPRINT:
+        raise InvalidBundle("AC14K_M certificate does not match the pinned fingerprint")
     return text
 
 

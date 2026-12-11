@@ -37,8 +37,9 @@ The integration:
 
 Do not bundle the public AC14K_M private key in a repository. Setup fetches
 it once from a public community mirror; it is not redistributed by this
-project. The bundle is pinned by SHA-256 (`BUNDLE_SHA256`), and a changed
-upstream file is rejected until the new identity is reviewed.
+project. The bundle is verified against the pinned AC14K_M certificate SHA-256
+fingerprint (`AC14K_M_FINGERPRINT`); a different CA is rejected until the new
+identity is reviewed.
 
 ## Reporting
 
